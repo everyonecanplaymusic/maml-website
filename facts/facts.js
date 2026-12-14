@@ -23,7 +23,7 @@
 // video link opens it in place — no jumping down the page.
 //
 // Derived, never stored: session numbers, the next class, the selected day,
-// "new" vs "review" in a session, the showcase countdown, the year strip,
+// "new" vs "review" in a session, the video library (each video under its home), the showcase countdown, the year strip,
 // video durations, the guide materials ("guide-<id>"), which sessions use a guide.
 
 (function () {
@@ -50,6 +50,7 @@
   const h = (tag, attrs, ...kids) => build(document.createElement(tag), attrs, kids);
   const svgEl = (tag, attrs, ...kids) => build(document.createElementNS("http://www.w3.org/2000/svg", tag), attrs, kids);
   const $ = (id) => document.getElementById(id);
+  const guideUrl = (id) => `guide.html?id=${encodeURIComponent(id)}`;
 
   // ---------- per-viewer storage (stays on this device) ----------
   function loadSet(key) {
@@ -177,7 +178,6 @@
 
   // ---------- MATERIAL_KINDS ----------
   const tabUrl = (score) => `${F.TAB_APP}?score=${encodeURIComponent(score)}`;
-  const guideUrl = (id) => `guide.html?id=${encodeURIComponent(id)}`;
   const MATERIAL_KINDS = {
     video:   { icon: "▶", href: (m) => `videos/${m.id}.mp4`, play: true, meta: (m) => (VIDEOS[m.id] ? fmtDur(VIDEOS[m.id].seconds) : "video") },
     youtube: { icon: "▶", href: ytWatch, play: true, meta: (m) => (m.playlist ? "playlist" : "YouTube") },
@@ -284,6 +284,24 @@
   };
   for (const g of F.guides)
     for (const b of g.blocks) if (!BLOCK_KINDS[b.type]) problems.push(`guide "${g.id}": unknown block "${b.type}"`);
+
+  // The video library is DERIVED: every video sits under its first "home"
+  // (a guide, then a song of this year, then an earlier song). A video with
+  // no home could only be reached from one session row — that is an error.
+  const isVideo = (m) => m && (m.kind === "video" || m.kind === "youtube");
+  const videoHomes = (() => {
+    const homes = [
+      ...F.guides.map((g) => ({ title: g.title, href: guideUrl(g.id),
+        ids: g.blocks.filter((b) => b.type === "videos" || b.type === "mats").flatMap((b) => b.items) })),
+      ...F.songs.map((s) => ({ title: s.title, href: null, ids: s.materials })),
+      ...F.earlierSongs.map((s) => ({ title: `${s.title} · earlier years`, href: null, ids: s.materials })),
+    ];
+    const seen = new Set();
+    return homes.map((x) => ({ ...x, vids: x.ids.map((id) => materialById[id])
+      .filter((m) => isVideo(m) && !seen.has(m.id) && seen.add(m.id)) })).filter((x) => x.vids.length);
+  })();
+  const homed = new Set(videoHomes.flatMap((x) => x.vids.map((m) => m.id)));
+  for (const m of F.materials) if (isVideo(m) && !homed.has(m.id)) problems.push(`video "${m.id}" has no home (no guide or song lists it)`);
   if (problems.length) console.error("[facts] data problems:\n" + problems.join("\n"));
 
   // ---------- main page: the year ----------
@@ -535,6 +553,16 @@
     }
   }
 
+  // All videos on the main page: one strip per home, each card opens the player.
+  function renderLibrary() {
+    const root = $("videos");
+    for (const x of videoHomes) {
+      root.appendChild(h("h3", { class: "facts-h3 facts-library-home" }, x.title,
+        x.href ? h("a", { class: "facts-library-open", href: x.href, text: "open the guide →" }) : null));
+      root.appendChild(h("div", { class: "facts-scroll" }, h("ol", { class: "facts-videos" }, x.vids.map(videoCard))));
+    }
+  }
+
   function renderPhotos() {
     const root = $("photos");
     for (const file of F.photos) {
@@ -567,6 +595,7 @@
     renderSessions();
     renderSongs();
     renderEarlierSongs();
+    renderLibrary();
     renderPhotos();
     renderGlossary();
     renderTeacher();

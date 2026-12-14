@@ -421,8 +421,8 @@ window.FACTS = {
       materials: ["tab-mother-ocean", "tab-one-mother",
                   "yt-mo-hop-ca", "yt-mo-hop-ca-only",
                   "yt-mo-loop-a", "yt-mo-loop-b", "yt-mo-loop-c", "yt-mo-loop-end",
-                  "mother-ocean-vibrato", "mother-ocean-chords", "mother-ocean-octave",
-                  "one-mother-a", "one-mother-b", "one-mother-whole"],
+                  "mother-ocean-vibrato", "mother-ocean-sung-2", "mother-ocean-chords", "mother-ocean-octave",
+                  "one-mother-a", "one-mother-b", "one-mother-aab", "one-mother-rhythm", "one-mother-whole"],
       story: [
         { text: "Mother Ocean. All living beings on earth came from the ocean. Mythology tells that all Vietnamese came from the ocean, their mother, who has been protecting them, giving them fresh food, and nurturing their healthy growth. As children, we have to protect the ocean and the environment." },
         { text: "Playing Mother Ocean: Á — a glide over many strings — starts at the highest string, 17-G6, glides with the thumb, and stops at the written note. Each note is played by two fingers, two strings apart. Vibratos 〰: the left hand softly vibrates (rung) the thumb strings 3-A3, 6-E4, 8-A4, 11-E5 and 13-A5, shadowing the right thumb.",
