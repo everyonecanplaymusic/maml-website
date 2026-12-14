@@ -17,7 +17,7 @@
 # The stamps are AUTO-GENERATED — never edit a ?v= by hand.
 set -e
 cd "$(dirname "$0")"
-PAGES="facts/index.html courses.html courses-students.html courses-teacher.html"
+PAGES="facts/index.html facts/guide.html courses.html courses-students.html courses-teacher.html"
 stale=0
 for page in $PAGES; do
   dir=$(dirname "$page")

@@ -10,6 +10,8 @@ window.FACTS_VIDEOS = {
   "one-mother-b": { seconds: 88.064000 },
   "one-mother-rhythm": { seconds: 102.314000 },
   "one-mother-whole": { seconds: 96.702000 },
+  "string-stand-swallow": { seconds: 6.464000 },
+  "string-turn-peg": { seconds: 12.466341 },
   "tech-glide-1": { seconds: 7.466000 },
   "tech-glide-2": { seconds: 5.674000 },
   "tech-play-after-bend": { seconds: 4.330000 },

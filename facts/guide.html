@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Handbook — FACTS Đàn Tranh Ensemble — MAML</title>
+  <meta name="description" content="Handbook for the FACTS Friday đàn tranh ensemble: care, tuning, changing a string, playing." />
+  <link rel="stylesheet" href="../styles.css?v=11800e7c" />
+  <link rel="stylesheet" href="facts.css?v=88a1ce0a" />
+  <script src="../head-common.js?v=916a1435"></script>
+</head>
+<body>
+  <div id="site-header" data-base="../" data-active="courses.html" data-partner="facts"></div>
+  <script src="../topnav.js?v=851ed94f" defer></script>
+
+  <!-- One page for every guide: facts.js reads ?id= and draws that guide
+       from FACTS.guides (facts-data.js). Edit the data, never this file. -->
+  <main class="facts" data-page="guide">
+    <section class="rep-hero facts-hero">
+      <p class="rep-eyebrow"><span class="en" id="guide-eyebrow">FACTS × MAML · Handbook</span></p>
+      <h1 class="rep-title"><span class="vi-big" id="guide-title"></span></h1>
+      <p class="rep-blurb" id="guide-summary"></p>
+      <p class="facts-guide-used" id="guide-used"></p>
+      <p class="facts-guide-back"><a href="./">← Your <span lang="vi">đàn tranh</span> year</a></p>
+    </section>
+
+    <article class="facts-block facts-guide" id="guide"></article>
+
+    <section class="facts-block">
+      <h2 class="facts-h2">The whole handbook</h2>
+      <div id="guide-nav"></div>
+    </section>
+
+    <section class="facts-block">
+      <h2 class="facts-h2">Words we use</h2>
+      <dl class="facts-glossary" id="glossary"></dl>
+    </section>
+  </main>
+
+  <!-- The one video player: facts.js fills it for whichever video is opened. -->
+  <dialog class="facts-player" id="player" aria-labelledby="player-title">
+    <div class="facts-player-head">
+      <p class="facts-player-title" id="player-title" data-player-title></p>
+      <button class="facts-player-close" type="button" aria-label="Close" data-player-close>×</button>
+    </div>
+    <div class="facts-player-body" data-player-body></div>
+    <label class="facts-watched"><input type="checkbox" data-player-watched /> I watched it</label>
+  </dialog>
+
+  <div id="site-footer"></div>
+  <script src="../sitefooter.js?v=3502c957" defer></script>
+
+  <script src="facts-data.js?v=378adf7f"></script>
+  <script src="videos/videos.js?v=017a617d"></script>
+  <script src="facts.js?v=c28c32ac"></script>
+</body>
+</html>

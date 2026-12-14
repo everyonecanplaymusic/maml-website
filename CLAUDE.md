@@ -423,13 +423,32 @@ registry in `topnav.js`.
   song, never map level ↔ grade.
 - `facts/facts-data.js` — SSOT: calendar (verbatim from the
   2026-27 contract email), events, materials registry, plan
-  (session n → material ids), songs, long-form `sections`
-  (booklet text, story), photos (captions come from
-  `photos-meta.js`), glossary. Edit only this.
-- `facts/facts.js` — renderer with two registries:
-  `MATERIAL_KINDS` (video / app / tab / levels / page / read) and
-  `BLOCK_KINDS` (h3, p, list, steps, checklist, image, images,
-  strings, table, youtube — click-to-load, youtube-nocookie). Validates 30 Fridays + every referenced material id.
+  (session n → material ids), songs (+ `story` from the old class
+  site), `earlierSongs` (old site's repertoire 2022–25), the
+  handbook `guides` + `guideGroups` + `guideSources`, photos
+  (captions come from `photos-meta.js`), glossary. Edit only this.
+- **Two pages, one renderer.** `facts/index.html` (the year) and
+  `facts/guide.html?id=<guide>` (one handbook page) both run
+  `facts/facts.js`; `<main data-page="main|guide">` picks the
+  renderers (`PAGES` registry). A guide is data only — add an
+  entry to `guides`, never a new HTML file. The plan links a guide
+  as `guide-<id>`: those materials are DERIVED from `guides`.
+- `facts/facts.js` — registries `MATERIAL_KINDS` (video / youtube /
+  app / tab / levels / page / guide) and `BLOCK_KINDS` (h3, p, edit,
+  list, steps, checklist, image, images [+credit], strings, table,
+  youtube, mats, videos). Validates 30 Fridays, every referenced
+  material id, every guide group and block type.
+- **One video player.** Every video link (self-hosted or YouTube)
+  opens the `<dialog id="player">` that is written in both HTML
+  pages — no jumping to a far "All videos" shelf (removed). A
+  `youtube` material with an EMPTY id is "not uploaded yet": shown
+  dashed as "coming", never linked. The upload list (which drive
+  file → which material id) is `archive/YOUTUBE-UPLOAD-FACTS.md`
+  (local, gitignored). When the user sends a YouTube link, fill
+  `youtube:` (or `playlist:`) — nothing else changes.
+- **New vs review is derived**: the first session whose plan lists a
+  material shows it as new; later sessions show it small under
+  "review". Don't store it.
   The year strip draws bridges and dates in the SAME column so
   they share one x-axis. Clicking a column (or a date in the
   session list) selects that day: one state `selected`, one
@@ -440,7 +459,7 @@ registry in `topnav.js`.
 - **Cache-busting (stamps).** maml.us (Cloudflare) lets browsers keep
   .js/.css for 4 hours (max-age=14400) while HTML is always fresh — an
   edit to facts-data.js was invisible to the teacher for hours. Every
-  local .js/.css in facts/index.html (and the three courses pages)
+  local .js/.css in facts/index.html, facts/guide.html (and the three courses pages)
   therefore carries `?v=<content hash>`. After editing ANY of them
   (incl. shared styles.css, topnav.js) run `sh stamp.sh` (repo root;
   the stamped pages are its `PAGES` list); `.git/hooks/pre-commit` runs
@@ -449,10 +468,23 @@ registry in `topnav.js`.
   yet stamped; add a page to `PAGES` to stamp it.)
 - `facts/build-videos.sh` — rebuilds `facts/videos/*.mp4|jpg`
   and the AUTO-GENERATED `videos/videos.js` (durations) from
-  `archive/facts-originals/` (gitignored, ~2.6 GB: every FACTS
-  teacher file 2020–2027 lives there, incl. the 2026-27 intro
-  booklets and the Showcase 2026 script). Web copies: 720p
-  ~1 Mbps. Never commit originals.
+  `archive/facts-originals/` (gitignored). Web copies: 720p
+  ~1 Mbps. Never commit originals. Long videos go to YouTube
+  (user uploads); only short clips are self-hosted.
+- **`archive/facts-originals/` is NOT complete** (it was a partial
+  Google Drive download, Sep 2026 — an earlier note here said it
+  held every file; it didn't, and the page missed the string-changing
+  video, sitting, picks, Exercise 1…). The full old sources — the old
+  class site's code (yeswecanmusic.org/folk.arts/facts 2022–25, incl.
+  per-session calendars and song stories), the 2020 video scripts and
+  the edited 2020 videos — are on MAML's archive drives. Inventory,
+  where each file is, which drives are off-limits, and what is still
+  missing: `archive/NGUON-CU-FACTS.md` (local only — this CLAUDE.md
+  is served publicly on maml.us, so no drive paths here).
+- **Images must have a known source.** Guide photos are MAML's own
+  (old class site) or Wikimedia Commons with the credit in `credit`;
+  an image whose source can't be found is left out (yatga, zheng,
+  clove-hitch drawing of the old site).
 - **Never publish student videos, names or faces of minors**
   (the 2020–21 group compositions / story recordings in the
   archive). Teacher-made clips only.
@@ -462,7 +494,8 @@ registry in `topnav.js`.
   EN/VI-pair rule.
 - `facts/img/qr-maml-us-facts.png|svg` — QR for the printed
   booklet. The booklet's old QR (qr.mobi) is disabled and its
-  URL yeswecanmusic.us/folk.arts/facts is dead.
+  URL yeswecanmusic.us/folk.arts/facts is dead (and so is
+  yeswecanmusic.org — parked domain since 2026).
 
 ## Courses pages (`courses*.html`)
 

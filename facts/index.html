@@ -6,7 +6,7 @@
   <title>FACTS Đàn Tranh Ensemble 2026–27 — MAML</title>
   <meta name="description" content="Class calendar, videos and apps for the FACTS Friday đàn tranh ensemble, grades 5–6 and 7–8, 2026–27." />
   <link rel="stylesheet" href="../styles.css?v=11800e7c" />
-  <link rel="stylesheet" href="facts.css?v=6406fc6b" />
+  <link rel="stylesheet" href="facts.css?v=88a1ce0a" />
   <script src="../head-common.js?v=916a1435"></script>
 </head>
 <body>
@@ -14,7 +14,7 @@
   <script src="../topnav.js?v=851ed94f" defer></script>
 
   <!-- Every block below is filled by facts.js from window.FACTS (facts-data.js). -->
-  <main class="facts">
+  <main class="facts" data-page="main">
     <section class="rep-hero facts-hero">
       <p class="rep-eyebrow">
         <span class="en">FACTS × MAML · Friday Đàn Tranh Ensemble · Grades 5–6 &amp; 7–8 · 2026–27</span>
@@ -45,10 +45,13 @@
       <div class="facts-scroll"><ol class="facts-tools" id="tools"></ol></div>
     </section>
 
-    <section class="facts-block" id="welcome"></section>
+    <section class="facts-block">
+      <h2 class="facts-h2">Handbook · how to care for it, how to play it</h2>
+      <div id="handbook"></div>
+    </section>
 
     <section class="facts-block">
-      <h2 class="facts-h2">Every Friday · what to watch</h2>
+      <h2 class="facts-h2">Every Friday · what's new, what to review</h2>
       <div class="facts-scroll"><ol class="facts-sessions" id="sessions"></ol></div>
     </section>
 
@@ -59,13 +62,10 @@
     </section>
 
     <section class="facts-block">
-      <h2 class="facts-h2">All videos</h2>
-      <div id="videos"></div>
+      <h2 class="facts-h2">More songs from earlier FACTS years</h2>
+      <ol class="facts-earlier" id="earlier"></ol>
+      <p class="facts-source">From the FACTS class site's song list, 2022–25 (yeswecanmusic.org/folk.arts/facts).</p>
     </section>
-
-    <section class="facts-block" id="meet"></section>
-    <section class="facts-block" id="picks"></section>
-    <section class="facts-block" id="pentatonic"></section>
 
     <section class="facts-block">
       <h2 class="facts-h2">FACTS ensembles before you</h2>
@@ -79,12 +79,22 @@
     </section>
   </main>
 
+  <!-- The one video player: facts.js fills it for whichever video is opened. -->
+  <dialog class="facts-player" id="player" aria-labelledby="player-title">
+    <div class="facts-player-head">
+      <p class="facts-player-title" id="player-title" data-player-title></p>
+      <button class="facts-player-close" type="button" aria-label="Close" data-player-close>×</button>
+    </div>
+    <div class="facts-player-body" data-player-body></div>
+    <label class="facts-watched"><input type="checkbox" data-player-watched /> I watched it</label>
+  </dialog>
+
   <div id="site-footer"></div>
   <script src="../sitefooter.js?v=3502c957" defer></script>
 
   <script src="../photos-meta.js?v=76e15f61"></script>
-  <script src="facts-data.js?v=49c0e22e"></script>
-  <script src="videos/videos.js?v=e155886f"></script>
-  <script src="facts.js?v=e40c42e2"></script>
+  <script src="facts-data.js?v=378adf7f"></script>
+  <script src="videos/videos.js?v=017a617d"></script>
+  <script src="facts.js?v=c28c32ac"></script>
 </body>
 </html>
