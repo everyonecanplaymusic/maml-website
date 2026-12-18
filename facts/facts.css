@@ -373,3 +373,12 @@
 .facts-tab.is-zoom { flex: none; }
 .facts-tab.is-path { flex: 0 1 auto; min-width: 0; max-width: 100%; }
 .facts-drill-videos > .facts-mat { min-width: 0; max-width: 100%; }
+
+/* ---------- page tabs (F.tabs) — one bar on every FACTS page ----------
+   (named facts-nav-*: "facts-tab-*" is the mini tablature) */
+.facts-nav { padding: 10px var(--pad) 0; border-bottom: 1px solid var(--line); overflow-x: auto; scrollbar-width: thin; }
+.facts-nav-list { display: flex; flex-wrap: nowrap; gap: 28px; margin: 0; padding: 0; list-style: none; }
+.facts-nav-link { display: inline-flex; align-items: baseline; gap: 6px; margin-bottom: -1px; padding: 10px 0 12px; font-size: 15px; font-weight: 600; color: var(--muted); text-decoration: none; white-space: nowrap; border-bottom: 2px solid transparent; }
+.facts-nav-link:hover { color: var(--ink); }
+.facts-nav-link.is-current { color: var(--ink); border-bottom-color: var(--ink); }
+.facts-nav-count { font-size: 12px; font-weight: 500; color: var(--muted-2); font-variant-numeric: tabular-nums; }

@@ -25,7 +25,7 @@ if command -v node >/dev/null 2>&1; then
 else
   echo "warning: node not found — search/search-index.json not rebuilt"
 fi
-PAGES="facts/index.html facts/guide.html courses.html courses-students.html courses-teacher.html"
+PAGES="facts/index.html facts/guide.html facts/page.html courses.html courses-students.html courses-teacher.html"
 stale=0
 for page in $PAGES; do
   dir=$(dirname "$page")

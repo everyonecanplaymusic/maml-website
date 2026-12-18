@@ -428,12 +428,21 @@ registry in `topnav.js`.
   site), `earlierSongs` (old site's repertoire 2022–25), the
   handbook `guides` + `guideGroups` + `guideSources`, photos
   (captions come from `photos-meta.js`), glossary. Edit only this.
-- **Two pages, one renderer.** `facts/index.html` (the year) and
-  `facts/guide.html?id=<guide>` (one handbook page) both run
-  `facts/facts.js`; `<main data-page="main|guide">` picks the
-  renderers (`PAGES` registry). A guide is data only — add an
-  entry to `guides`, never a new HTML file. The plan links a guide
-  as `guide-<id>`: those materials are DERIVED from `guides`.
+- **Tabs: three shells, one renderer.** A tab bar on every FACTS page
+  is drawn from `tabs` in facts-data.js (titles, links, counts — the
+  counts are derived). `facts/index.html` = "Your year" (year strip,
+  next class, toolbox, every Friday, photos — what a student needs each
+  week); `facts/guide.html?id=<guide>` = the Handbook (no id = its
+  index); `facts/page.html?id=<tab>` = every other tab (Songs, Videos,
+  Words), drawing the tab's `sections` through `SECTION_KINDS` in
+  facts.js (songs / earlierSongs / videos / glossary). All run
+  `facts/facts.js`; `<main data-page="main|guide|page">` picks the
+  renderers (`PAGES`). A new tab or a moved section = an edit to
+  `tabs`, never a new HTML file. Why tabs (2026-12-18): the one page
+  had grown to 16 000 px (22 000 px on a phone), two thirds of it
+  videos, old songs and the glossary; "Your year" is now ~4 600 px.
+  A guide is data only — add an entry to `guides`. The plan links a
+  guide as `guide-<id>`: those materials are DERIVED from `guides`.
 - `facts/facts.js` — registries `MATERIAL_KINDS` (video / youtube /
   app / tab / levels / page / guide) and `BLOCK_KINDS` (h3, p, edit,
   list, steps, checklist, image, images [+credit], strings, table,
@@ -449,8 +458,11 @@ registry in `topnav.js`.
   registry, `BLOCK_REFS` (validation, video library, guide cards);
   `search/build-index.mjs` mirrors it.
 - **One video player.** Every video link (self-hosted or YouTube)
-  opens the `<dialog id="player">` that is written in both HTML
-  pages — no jumping to a far "All videos" shelf (removed). A
+  opens the `<dialog id="player">` written in each FACTS shell — it
+  plays in place, never jumps to another part of the page. The Videos
+  tab is DERIVED: each video once, under its first home (a guide, then
+  a song, then an earlier song); a video no guide or song lists is a
+  data problem shown on the page. A
   `youtube` material with an EMPTY id is "not uploaded yet": shown
   dashed as "coming", never linked. The upload list (which drive
   file → which material id) is `archive/YOUTUBE-UPLOAD-FACTS.md`
@@ -563,7 +575,9 @@ a visitor asked for it because Ctrl+F only sees the page that is open.
 - **Public content only.** Never index the gated course pages
   (`courses-students` / `courses-teacher`), video ids or code hashes,
   the photo tools, `archive/`, or anything about students.
-- The dialog lives in `topnav.js` (second IIFE), styles in `styles.css`
+- The dialog is built by `topnav.js` (second IIFE) and appended INSIDE
+  the header it renders (`<header class="topbar">`), never loose in
+  `<body>` (iron law 1); styles in `styles.css`
   (`.topnav-search`, `.site-search*`). The index is fetched only when the
   dialog first opens, with `cache: "no-cache"` (always fresh, 304 when
   unchanged) — so it needs no `?v=` stamp.
@@ -571,7 +585,9 @@ a visitor asked for it because Ctrl+F only sees the page that is open.
   Sáo`, `dan bau` = `đàn bầu`); every typed word must match the start
   of a word; typed WITH marks, the exact spelling ranks first.
 - A result may link to a part a page draws with JS after load
-  (`facts/#song-…`, `#glossary`); `topnav.js` waits up to 5 s for that
+  (`facts/page.html?id=songs#song-…`, `…?id=words#glossary` — the
+  FACTS URLs come from `tabs` in facts-data.js, so moving a section
+  moves its results); `topnav.js` waits up to 5 s for that
   element and scrolls to it.
 
 ## Local preview

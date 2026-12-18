@@ -38,6 +38,7 @@ window.FACTS = {
     contract: "Ensemble Artist Contract Details 2026-27 (MAML email, Aug 25, 2026)",
     booklet: "Học Đàn Tranh — 2026–2027 Introduction, grades 5–6 and 7–8 (by the lead teacher)",
     showcase2026: "Spring Showcase 2026 introducers' script (FACTS 2026)",
+    oldsiteSongs: "From the FACTS class site's song list, 2022–25 (yeswecanmusic.org/folk.arts/facts).",
   },
 
   // ---- teachers --------------------------------------------------------
@@ -92,6 +93,30 @@ window.FACTS = {
 
   // The Đàn Tranh Tab app. `tab` / `levels` materials link to TAB_APP + "?score=<id>".
   TAB_APP: "https://anhthuphan.com/DanTranhTab/",
+
+  // ---- tabs: the FACTS pages, one bar on every page --------------------
+  // "year" is facts/index.html, "handbook" is facts/guide.html (every
+  // guide lives there too); the others share ONE shell, facts/page.html,
+  // which draws `sections` — each `show` names a SECTION_KINDS renderer in
+  // facts.js; `anchor` is the section's id (search results link to it).
+  // `count` names what the tab label counts (derived, never typed).
+  tabs: [
+    { id: "year", title: "Your year", href: "./" },
+    { id: "handbook", title: "Handbook", href: "guide.html", count: "guides",
+      summary: "How to care for your đàn tranh and how to play it — one page per topic." },
+    { id: "songs", title: "Songs", href: "page.html?id=songs", count: "songs",
+      summary: "This year's songs with their stories, and the songs of earlier FACTS years.",
+      sections: [
+        { title: "Songs this year", show: "songs", anchor: "songs" },
+        { title: "More songs from earlier FACTS years", show: "earlierSongs", anchor: "earlier", source: "oldsiteSongs" },
+      ] },
+    { id: "videos", title: "Videos", href: "page.html?id=videos", count: "videos",
+      summary: "Every video of the year in one place — press one to play it here.",
+      sections: [{ title: "All videos", show: "videos", anchor: "videos" }] },
+    { id: "words", title: "Words", href: "page.html?id=words", count: "words",
+      summary: "The Vietnamese words on these pages, and what they mean.",
+      sections: [{ title: "Words we use", show: "glossary", anchor: "glossary" }] },
+  ],
 
   // ---- materials registry -------------------------------------------
   // kind: "video"  → facts/videos/<id>.mp4 (built by build-videos.sh; `origin`

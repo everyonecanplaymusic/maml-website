@@ -22,6 +22,10 @@
 // One video player for both pages: <dialog id="player"> in the HTML. Every
 // video link opens it in place — no jumping down the page.
 //
+// Tabs: F.tabs draws one bar on every page; facts/page.html?id=<tab> draws
+// that tab's sections through SECTION_KINDS (songs / earlierSongs / videos /
+// glossary). Counts on the tab labels are derived.
+//
 // Derived, never stored: session numbers, the next class, the selected day,
 // "new" vs "review" in a session, the video library (each video under its home), the showcase countdown, the year strip,
 // video durations, the guide materials ("guide-<id>"), which sessions use a guide.
@@ -618,43 +622,55 @@
     h("summary", { text: "The story — and how to play it" }),
     story.map((p) => [h("p", { class: "facts-p", text: p.text }), p.edit ? h("p", { class: "facts-edit", text: "✎ " + p.edit }) : null]));
 
-  function renderSongs() {
-    const root = $("songs");
-    root.before(h("p", { class: "facts-songs-intro", text: F.songsIntro }));
-    for (const song of F.songs) {
-      root.appendChild(h("li", { id: `song-${song.id}`, class: "facts-song" },
-        h("h3", { class: "facts-song-title", text: song.title }),
-        h("p", { class: "facts-song-about", text: song.about }),
-        song.materials.length
-          ? h("div", { class: "facts-song-mats" }, song.materials.map((id) => materialLink(materialById[id])))
-          : h("p", { class: "facts-empty", text: "materials coming" }),
-        song.story ? storyBox(song.story) : null));
-    }
-    $("songsource").textContent = `About the songs: ${F.SOURCES.showcase2026}. Stories: ${F.guideSources.oldsite.replace(/^From /, "")}`;
-  }
+  // ---------- SECTION_KINDS: what a tab page draws (tabs[].sections[].show) ----------
+  // Each one fills the root it is given — no fixed ids in the HTML.
+  const SECTION_KINDS = {
+    songs: (root) => {
+      root.append(h("p", { class: "facts-songs-intro", text: F.songsIntro }),
+        h("ol", { class: "facts-songs" }, F.songs.map((song) => h("li", { id: `song-${song.id}`, class: "facts-song" },
+          h("h3", { class: "facts-song-title", text: song.title }),
+          h("p", { class: "facts-song-about", text: song.about }),
+          song.materials.length
+            ? h("div", { class: "facts-song-mats" }, song.materials.map((id) => materialLink(materialById[id])))
+            : h("p", { class: "facts-empty", text: "materials coming" }),
+          song.story ? storyBox(song.story) : null))),
+        h("p", { class: "facts-source", text: `About the songs: ${F.SOURCES.showcase2026}. Stories: ${F.guideSources.oldsite.replace(/^From /, "")}` }));
+    },
+    earlierSongs: (root) => root.append(h("ol", { class: "facts-earlier" }, F.earlierSongs.map((s) => h("li", { class: "facts-earlier-song" },
+      h("p", { class: "facts-earlier-title" },
+        h("strong", { text: s.title }), h("span", { class: "facts-earlier-years", text: s.years })),
+      s.about ? h("p", { class: "facts-earlier-about", text: s.about }) : null,
+      s.edit ? h("p", { class: "facts-edit", text: "✎ " + s.edit }) : null,
+      s.materials.length
+        ? h("div", { class: "facts-song-mats" }, s.materials.map((id) => materialLink(materialById[id])))
+        : h("p", { class: "facts-empty", text: "not in the Tab app yet" }))))),
+    // every video, one strip per home; each card opens the player
+    videos: (root) => {
+      for (const x of videoHomes) {
+        root.appendChild(h("h3", { class: "facts-h3 facts-library-home" }, x.title,
+          x.href ? h("a", { class: "facts-library-open", href: x.href, text: "open the guide →" }) : null));
+        root.appendChild(h("div", { class: "facts-scroll" }, h("ol", { class: "facts-videos" }, x.vids.map(videoCard))));
+      }
+    },
+    glossary: (root) => root.append(h("dl", { class: "facts-glossary" },
+      F.glossary.map((g) => [h("dt", { lang: "vi", text: g.term }), h("dd", { text: g.meaning })]))),
+  };
+  for (const t of F.tabs) for (const sec of t.sections || [])
+    if (!SECTION_KINDS[sec.show]) problems.push(`tab "${t.id}": unknown section "${sec.show}"`);
 
-  function renderEarlierSongs() {
-    const root = $("earlier");
-    for (const s of F.earlierSongs) {
-      root.appendChild(h("li", { class: "facts-earlier-song" },
-        h("p", { class: "facts-earlier-title" },
-          h("strong", { text: s.title }), h("span", { class: "facts-earlier-years", text: s.years })),
-        s.about ? h("p", { class: "facts-earlier-about", text: s.about }) : null,
-        s.edit ? h("p", { class: "facts-edit", text: "✎ " + s.edit }) : null,
-        s.materials.length
-          ? h("div", { class: "facts-song-mats" }, s.materials.map((id) => materialLink(materialById[id])))
-          : h("p", { class: "facts-empty", text: "not in the Tab app yet" })));
-    }
-  }
-
-  // All videos on the main page: one strip per home, each card opens the player.
-  function renderLibrary() {
-    const root = $("videos");
-    for (const x of videoHomes) {
-      root.appendChild(h("h3", { class: "facts-h3 facts-library-home" }, x.title,
-        x.href ? h("a", { class: "facts-library-open", href: x.href, text: "open the guide →" }) : null));
-      root.appendChild(h("div", { class: "facts-scroll" }, h("ol", { class: "facts-videos" }, x.vids.map(videoCard))));
-    }
+  // ---------- the tab bar (F.tabs), on every FACTS page ----------
+  const TAB_COUNTS = {
+    guides: () => F.guides.length,
+    songs: () => F.songs.length + F.earlierSongs.length,
+    videos: () => videoHomes.reduce((n, x) => n + x.vids.length, 0),
+    words: () => F.glossary.length,
+  };
+  function renderTabs(current) {
+    const root = $("tabs");
+    root.appendChild(h("ol", { class: "facts-nav-list" }, F.tabs.map((t) => h("li", {},
+      h("a", { class: `facts-nav-link ${t.id === current ? "is-current" : ""}`, href: t.href,
+        "aria-current": t.id === current ? "page" : null },
+        t.title, t.count && TAB_COUNTS[t.count] ? h("span", { class: "facts-nav-count", text: String(TAB_COUNTS[t.count]()) }) : null)))));
   }
 
   function renderPhotos() {
@@ -667,12 +683,6 @@
     }
   }
 
-  function renderGlossary() {
-    const root = $("glossary");
-    for (const g of F.glossary)
-      root.append(h("dt", { lang: "vi", text: g.term }), h("dd", { text: g.meaning }));
-  }
-
   function renderTeacher() {
     $("teacher").textContent = `Teacher ${F.teachers.lead}`;
   }
@@ -683,15 +693,11 @@
   }
 
   function startMain() {
+    renderTabs("year");
     renderYear();
     renderTools();
-    renderHandbook($("handbook"), null);
     renderSessions();
-    renderSongs();
-    renderEarlierSongs();
-    renderLibrary();
     renderPhotos();
-    renderGlossary();
     renderTeacher();
     renderFooterNotes();
     wireSessionDates();
@@ -705,11 +711,12 @@
     const g = guideById[id];
     const root = $("guide");
     if (problems.length) root.appendChild(h("p", { class: "facts-warn", text: "⚠ " + problems.join(" · ") }));
+    renderTabs("handbook");
     renderHandbook($("guide-nav"), g ? g.id : null);
-    renderGlossary();
     if (!g) {
-      $("guide-title").textContent = "Handbook";
-      $("guide-summary").textContent = id ? `There is no guide called “${id}”. Pick one below.` : "Pick a guide below.";
+      const tab = F.tabs.find((t) => t.id === "handbook");
+      $("guide-title").textContent = tab.title;
+      $("guide-summary").textContent = id ? `There is no guide called “${id}”. Pick one below.` : tab.summary;
       return paintWatched();
     }
     const grp = F.guideGroups.find((x) => x.id === g.group);
@@ -729,6 +736,31 @@
     paintWatched();
   }
 
-  const PAGES = { main: startMain, guide: startGuide };
+  // ---------- tab page (facts/page.html?id=<tab>): the tab's sections ----------
+  function startTab() {
+    const id = new URLSearchParams(location.search).get("id");
+    const t = F.tabs.find((x) => x.id === id && x.sections);
+    renderTabs(t ? t.id : null);
+    const root = $("tab");
+    if (problems.length) root.appendChild(h("p", { class: "facts-warn", text: "⚠ " + problems.join(" · ") }));
+    if (!t) {
+      $("tab-title").textContent = "FACTS Đàn Tranh Ensemble";
+      $("tab-summary").textContent = `There is no page called “${id || ""}”. Pick one of the tabs above.`;
+      return;
+    }
+    document.title = `${t.title} — FACTS Đàn Tranh Ensemble`;
+    $("tab-title").textContent = t.title;
+    $("tab-summary").textContent = t.summary;
+    for (const sec of t.sections) {
+      const body = h("div", {});
+      SECTION_KINDS[sec.show](body);
+      root.appendChild(h("section", { class: "facts-block", id: sec.anchor },
+        h("h2", { class: "facts-h2", text: sec.title }), body,
+        sec.source ? h("p", { class: "facts-source", text: F.SOURCES[sec.source] }) : null));
+    }
+    paintWatched();
+  }
+
+  const PAGES = { main: startMain, guide: startGuide, page: startTab };
   (PAGES[PAGE] || startMain)();
 })();

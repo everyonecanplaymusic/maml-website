@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>FACTS Đàn Tranh Ensemble — MAML</title>
+  <meta name="description" content="FACTS Friday đàn tranh ensemble: songs, videos and words." />
+  <link rel="stylesheet" href="../styles.css?v=4e0d271b" />
+  <link rel="stylesheet" href="facts.css?v=ae19d9f8" />
+  <script src="../head-common.js?v=916a1435"></script>
+</head>
+<body>
+  <div id="site-header" data-base="../" data-active="courses.html" data-partner="facts"></div>
+  <script src="../topnav.js?v=bbb96152" defer></script>
+
+  <!-- One shell for every tab that isn't "year" or "handbook": facts.js
+       reads ?id= and draws FACTS.tabs[id].sections (facts-data.js).
+       Edit the data, never this file. -->
+  <main class="facts" data-page="page">
+    <nav class="facts-nav" id="tabs" aria-label="FACTS pages"></nav>
+
+    <section class="rep-hero facts-hero">
+      <p class="rep-eyebrow"><span class="en">FACTS × MAML · Friday Đàn Tranh Ensemble · 2026–27</span></p>
+      <h1 class="rep-title"><span class="vi-big" id="tab-title"></span></h1>
+      <p class="rep-blurb" id="tab-summary"></p>
+    </section>
+
+    <div id="tab"></div>
+  </main>
+
+  <!-- The one video player: facts.js fills it for whichever video is opened. -->
+  <dialog class="facts-player" id="player" aria-labelledby="player-title">
+    <div class="facts-player-head">
+      <p class="facts-player-title" id="player-title" data-player-title></p>
+      <button class="facts-player-close" type="button" aria-label="Close" data-player-close>×</button>
+    </div>
+    <div class="facts-player-body" data-player-body></div>
+    <label class="facts-watched"><input type="checkbox" data-player-watched /> I watched it</label>
+  </dialog>
+
+  <div id="site-footer"></div>
+  <script src="../sitefooter.js?v=3502c957" defer></script>
+
+  <script src="facts-data.js?v=d528c401"></script>
+  <script src="videos/videos.js?v=017a617d"></script>
+  <script src="facts.js?v=f92cd51c"></script>
+</body>
+</html>

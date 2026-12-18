@@ -146,6 +146,13 @@ const SOURCES = {
 
   facts() {
     const F = loadWindow(["facts/facts-data.js"]).FACTS;
+    // Where a section lives is DATA (F.tabs): the tab whose sections `show`
+    // it, at that section's anchor — so moving a section moves its results.
+    const tabOf = (show) => {
+      const t = F.tabs.find((x) => (x.sections || []).some((sec) => sec.show === show));
+      if (!t) throw new Error(`facts: no tab shows "${show}"`);
+      return { href: "facts/" + t.href, anchor: t.sections.find((sec) => sec.show === show).anchor };
+    };
     const mats = new Map(F.materials.map((m) => [m.id, m]));
     const matTitles = (ids) => (ids || []).map((id) => mats.get(id)?.title).filter(Boolean);
     const inGuide = new Set();
@@ -159,13 +166,15 @@ const SOURCES = {
                x: join(g.summary, strings(blocks), matTitles(ids)) };
     });
     for (const s of F.songs)
-      recs.push({ k: "facts", t: `FACTS song — ${s.title}`, u: `facts/#song-${s.id}`,
+      recs.push({ k: "facts", t: `FACTS song — ${s.title}`, u: `${tabOf("songs").href}#song-${s.id}`,
                   x: join(s.about, strings(s.story), matTitles(s.materials)) });
-    recs.push({ k: "facts", t: "FACTS — songs from earlier years", u: "facts/#earlier",
+    const earlier = tabOf("earlierSongs");
+    recs.push({ k: "facts", t: "FACTS — songs from earlier years", u: `${earlier.href}#${earlier.anchor}`,
                 x: join(F.earlierSongs.map((s) => [s.title, s.years, s.about, matTitles(s.materials)])) });
     const loose = F.materials.filter((m) => !inGuide.has(m.id) && (m.kind === "video" || m.kind === "youtube"));
-    recs.push({ k: "facts", t: "FACTS — videos", u: "facts/#videos", x: join(loose.map((m) => m.title)) });
-    recs.push({ k: "facts", t: "FACTS — glossary", u: "facts/#glossary",
+    const vids = tabOf("videos"), words = tabOf("glossary");
+    recs.push({ k: "facts", t: "FACTS — videos", u: `${vids.href}#${vids.anchor}`, x: join(loose.map((m) => m.title)) });
+    recs.push({ k: "facts", t: "FACTS — glossary", u: `${words.href}#${words.anchor}`,
                 x: join(F.glossary.map((g) => [g.term, g.meaning])) });
     return recs;
   },
