@@ -387,7 +387,13 @@
     list.setAttribute("role", "listbox");
     box.append(row, status, list);
     dlg.append(box);
-    document.body.append(dlg);
+    // The dialog belongs to the header component: it lives inside the
+    // header that render() drew (<header class="topbar">, which replaced the
+    // #site-header mount), never loose in <body>. As a modal <dialog> it is
+    // drawn in the top layer, so its place in the DOM doesn't change how it
+    // looks; it sits outside .topnav, so nav link styles don't reach it.
+    // open() is only reached through the header's Search button.
+    document.querySelector(".topnav-search").closest(".topbar").append(dlg);
 
     let t = 0;
     input.addEventListener("input", () => { clearTimeout(t); t = setTimeout(render, 80); });
