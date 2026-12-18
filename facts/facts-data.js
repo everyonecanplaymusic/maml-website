@@ -540,9 +540,16 @@ window.FACTS = {
     },
     {
       id: "rice",
-      title: "A rice-transplanting song",
-      about: "Planned for the 2026 Showcase, but we ran out of time — “come hear us playing this song next year.” Title and materials coming.",
-      materials: [],
+      // The Showcase 2026 script promised "a rice transplanting song";
+      // MAML confirmed on 2026-12-18 that it is Ngũ Điểm Mai.
+      title: "Ngũ Điểm Mai (“Five-Petal Plum Flower”) — the rice-transplanting song",
+      about: "Planned for the 2026 Showcase, but we ran out of time — “come hear us playing this song next year.”",
+      materials: ["tab-ngu-diem-mai"],
+      story: [
+        { text: "Ngũ Điểm Mai – Tọa Ngọc Lầu (“Five-Petal Plum Flower” – “Jade Pavilion”) is a popular pair of Vietnamese folk songs that teaches children how to lift rice seedlings from the nursery beds and transplant them into the open rice field — carefully, so the roots don't break, and quickly, so the young plants don't die.",
+          edit: "Corrected — the song notes say “Five Petal Prune Flower — Jade Pavillion”; the 2020–21 class calendar says “Five Petal Plum Flower – Jade Pavillion”. Original: “One has to be careful not do break the roots”." },
+        { text: "The sung version is the lead voice. The octave version is played with two fingers, switching between block chords and arpeggios, as background music for the singing — as in Exercise 5 of earlier years. There are many background improvisations." },
+      ],
     },
   ],
 
@@ -562,8 +569,6 @@ window.FACTS = {
       about: "A popular Chinese folk song from the 18th century. Glissando: the thumb glides down from string 17 — not all the way, only to the first next note, to highlight it." },
     { title: "Gong Xi Gong Xi 恭喜恭喜", years: "2024–25", materials: ["tab-gong-xi"],
       about: "A Lunar New Year song, written in Shanghai in 1945 by Chen Gexin." },
-    { title: "Ngũ Điểm Mai (“Five-Petal Prune Flower”)", years: "2022–25", materials: ["tab-ngu-diem-mai"],
-      about: "A Vietnamese folk song that teaches children to lift rice seedlings from the nursery beds and transplant them in the open field — carefully, so the roots don't break, and quickly, so the young plants don't die." },
     { title: "Lý Con Sáo (“Song of the Starling”) — north, Huế and south", years: "2022–25", materials: ["tab-lcs-bac", "tab-lcs-hue", "tab-lcs-nam"],
       about: "A famous Vietnamese folk song: “Who brought the starling across the river, and let her break the cage and fly away?” Today, crossing the river means getting married.",
       edit: "Original: “And allowed her to break the case and fly away.”" },
@@ -1101,7 +1106,8 @@ window.FACTS = {
     { term: "đồng bào", meaning: "“people from the same womb” — what Vietnamese call each other" },
     { term: "Hán", meaning: "the Han dynasty of China, in the story of On Top of the Citadel" },
     { term: "Hải Phượng", meaning: "a đàn tranh master" },
-    { term: "Ngũ Điểm Mai", meaning: "“Five-Petal Prune Flower”, a folk song about transplanting rice seedlings" },
+    { term: "Ngũ Điểm Mai", meaning: "“Five-Petal Plum Flower”, the folk song about transplanting rice seedlings" },
+    { term: "Tọa Ngọc Lầu", meaning: "“Jade Pavilion”, the folk song paired with Ngũ Điểm Mai" },
     { term: "Lý Con Sáo", meaning: "“Song of the Starling”, a folk song sung in the north (Bắc), in Huế and in the south (Nam)" },
     { term: "Bắc · Nam", meaning: "north · south" },
     { term: "Lý Tình Như", meaning: "a Vietnamese folk song" },

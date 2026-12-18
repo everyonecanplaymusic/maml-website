@@ -404,9 +404,11 @@ registry in `topnav.js`.
   Exercise 1–2 → songs → pentatonic → improvisation); rationale in
   the comment above `plan`. "On Top of the Citadel" IS Khổng Minh
   Tọa Lầu (the octave score's subtitle); sessions 23–26 teach its
-  levels, 27–28 review the three Showcase songs. Only the
-  rice-transplanting song still has no materials. The Trầu Cau story
-  is not taught (teacher's call).
+  levels, 27–28 review the three Showcase songs. The
+  rice-transplanting song IS Ngũ Điểm Mai (confirmed 2026-12-18); its
+  tabs are linked on the song, but no session teaches it yet — that
+  waits for the teacher's review of the plan proposal. The Trầu Cau
+  story is not taught (teacher's call).
 - **Song library = ONE public store**: the Đàn Tranh Tab app
   (~/Code/DanTranhTab/public/scores). Display titles live only in its
   `public/scores/catalog.json` ("Song Title · Version"; rules in its
