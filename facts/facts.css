@@ -333,3 +333,43 @@
 .facts-library-home { display: flex; align-items: baseline; gap: 14px; }
 .facts-library-open { font-size: 13px; font-weight: 600; color: var(--ink); text-decoration: none; border-bottom: 1px solid var(--line); }
 .facts-library-open:hover { border-bottom-color: var(--ink); }
+
+/* ---------- drills: a step-by-step exercise (guide "exercise-1") ----------
+   Progress bar on top (--done 0…1, set by paintWatched), then numbered
+   steps: title, a mini tab drawn like the Tab app, one line, the videos. */
+.facts-drills-progress { display: flex; align-items: center; gap: 14px; margin: 0 0 14px; font-size: 14px; font-weight: 600; }
+.facts-drills-done { flex: none; font-variant-numeric: tabular-nums; }
+.facts-drills-bar { position: relative; flex: 1; height: 6px; border: 1px solid var(--ink); border-radius: var(--radius); overflow: hidden; }
+.facts-drills-bar > span { position: absolute; inset: 0; background: var(--facts-accent); transform-origin: left center; transform: scaleX(var(--done, 0)); transition: transform var(--t-med); }
+.facts-drills-legend { margin: 0 0 18px; font-size: 13px; color: var(--muted); max-width: 70ch; }
+.facts-drills-list { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
+.facts-drill { display: grid; grid-template-columns: 34px 1fr; gap: 12px; padding: 16px 0; border-bottom: 1px solid var(--line); }
+.facts-drill-n { display: flex; align-items: center; justify-content: center; width: 30px; height: 30px; border: 1px solid var(--ink); border-radius: 50%; font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.facts-drill.is-watched .facts-drill-n { background: var(--facts-accent); border-color: var(--facts-accent); color: #fff; }
+.facts-drill-body { min-width: 0; }
+.facts-drill-title { margin: 4px 0 8px; font-size: 16px; font-weight: 700; }
+.facts-drill.is-watched .facts-drill-title::after { content: " ✓"; color: var(--facts-accent); }
+.facts-drill-tab { margin: 0 0 8px; min-width: 0; }
+.facts-drill-text { margin: 0 0 10px; font-size: 15px; line-height: 1.5; max-width: 70ch; }
+.facts-drill-videos { display: flex; flex-wrap: wrap; gap: 8px; }
+.facts-drill-also .facts-mat-label { color: var(--muted); font-weight: 400; }
+/* wide screens: the tab on the left, words and videos beside it */
+@media (min-width: 820px) {
+  .facts-drill-body { display: grid; grid-template-columns: auto 1fr; grid-template-areas: "title title" "tab text" "tab videos"; column-gap: 24px; align-items: start; }
+  .facts-drill-title { grid-area: title; }
+  .facts-drill-tab { grid-area: tab; margin: 0; }
+  .facts-drill-text { grid-area: text; }
+  .facts-drill-videos { grid-area: videos; }
+}
+
+.facts-tab { display: block; max-width: 100%; height: auto; background: #fbf8f1; border: 1px solid var(--line); border-radius: var(--radius); }
+.facts-tab-string { stroke: #d9d2c3; stroke-width: 1; }
+.facts-tab-string.is-g { stroke: var(--facts-accent); stroke-opacity: .7; }
+.facts-tab-note { fill: var(--ink); }
+.facts-tab-note.is-small { fill: #2b4a8b; }
+.facts-tab-finger { font-size: 9px; font-weight: 700; fill: var(--ink); }
+.facts-tab-label { font-size: 7px; fill: var(--muted); text-anchor: end; }
+.facts-tab-row { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 8px; max-width: 100%; }
+.facts-tab.is-zoom { flex: none; }
+.facts-tab.is-path { flex: 0 1 auto; min-width: 0; max-width: 100%; }
+.facts-drill-videos > .facts-mat { min-width: 0; max-width: 100%; }

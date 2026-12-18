@@ -82,6 +82,15 @@
   // one "guide-<id>" material per guide — derived, so a title lives only in `guides`
   const guideMaterials = F.guides.map((g) => ({ id: `guide-${g.id}`, kind: "guide", guide: g.id, title: g.title }));
   const materialById = Object.fromEntries([...F.materials, ...guideMaterials].map((m) => [m.id, m]));
+  // Which material ids a guide block points at — ONE place, read by the
+  // validation, the video library and the guide cards.
+  const BLOCK_REFS = {
+    videos: (b) => b.items,
+    mats:   (b) => b.items,
+    drills: (b) => b.items.flatMap((d) => [...d.videos, ...(d.also || [])]),
+  };
+  const refsOf = (b) => (BLOCK_REFS[b.type] ? BLOCK_REFS[b.type](b) : []);
+  const guideRefs = (g) => g.blocks.flatMap(refsOf);
   const materialsOf = (n) => (F.plan[n] || []).map((id) => materialById[id]).filter(Boolean);
   const showcase = F.events.find((e) => e.kind === "showcase");
   const tempTeachersOn = (date) => F.teachers.temporary.filter((t) => t.dates.includes(date));
@@ -103,7 +112,7 @@
   if (C.expectedCount && C.dates.length !== C.expectedCount)
     problems.push(`${C.dates.length} class dates, source says ${C.expectedCount}`);
   for (const d of [...C.dates, ...C.closures]) if (parse(d).getDay() !== 5) problems.push(`${d} is not a Friday`);
-  const blockRefs = F.guides.flatMap((g) => g.blocks.filter((b) => b.type === "videos" || b.type === "mats").flatMap((b) => b.items));
+  const blockRefs = F.guides.flatMap(guideRefs);
   const refs = [...F.tools, ...F.everyClass.materials, ...Object.values(F.plan).flat(),
     ...F.songs.flatMap((s) => s.materials), ...F.earlierSongs.flatMap((s) => s.materials), ...blockRefs];
   for (const id of refs) if (!materialById[id]) problems.push(`unknown material "${id}"`);
@@ -142,6 +151,13 @@
     }
     const done = videoIds.filter((id) => watched.has(id)).length;
     for (const el of document.querySelectorAll("[data-watch-count]")) el.textContent = `${done}/${videoIds.length}`;
+    // A progress bar over a set of videos: data-watch-of="id id …"
+    for (const el of document.querySelectorAll("[data-watch-of]")) {
+      const ids = el.dataset.watchOf.split(" ");
+      const n = ids.filter((id) => watched.has(id)).length;
+      el.style.setProperty("--done", String(n / ids.length));
+      el.querySelector("[data-watch-done]").textContent = n === ids.length ? `All ${n} steps done ✓` : `${n} of ${ids.length} steps done`;
+    }
   }
   const watchedBox = (id) => {
     const box = h("input", { type: "checkbox", "data-watch": id });
@@ -193,7 +209,7 @@
     page:    { icon: "→", href: (m) => SITE + m.path, meta: () => "basics" },
     guide:   { icon: "☰", href: (m) => guideUrl(m.guide), meta: () => "handbook" },
   };
-  function materialLink(m, cls) {
+  function materialLink(m, cls, label) {
     const kind = MATERIAL_KINDS[m.kind];
     if (kind.render) return kind.render(m, cls);
     if (isPending(m))
@@ -209,7 +225,7 @@
       "data-watch": kind.play ? m.id : null,
     },
       h("span", { class: "facts-mat-icon", "aria-hidden": "true", text: kind.icon }),
-      h("span", { class: "facts-mat-label", text: m.title }),
+      h("span", { class: "facts-mat-label", text: label || m.title }),
       h("span", { class: "facts-mat-meta", text: kind.meta(m) }));
     if (kind.play) a.addEventListener("click", (e) => { e.preventDefault(); openPlayer(m); });
     return a;
@@ -240,6 +256,83 @@
     h("img", { src: it.src, alt: it.alt, loading: "lazy" }),
     it.caption || it.credit ? h("figcaption", {},
       it.caption || "", it.credit ? h("span", { class: "facts-credit", text: it.credit }) : null) : null);
+  // ---------- mini tablature (the drills block) ----------
+  // Same picture as the teacher's tab slides and the Tab app: 17 strings
+  // as lines, string 1 on top, the G strings (2, 7, 12, 17) in red, one
+  // dot per note, time running left to right.
+  // A pattern is data: { from, to } = every string from → to;
+  // + finger: "i" = that finger (letter shown at the start);
+  // + group: 4 = groups of four strings, each starting one string further,
+  //   the last one ending on `to`; + fingers: "iiit" = the finger for each
+  //   note of a group, shown on the first group in a separate close-up
+  //   (the "how") that keeps its size on a phone, while the whole path
+  //   (the "where") shrinks to fit.
+  const TAB = { GAP: 5.5, TOP: 7, STEP: 8, GROUP_GAP: 6, ZOOM_STEP: 17, LABEL: 16, SCALE: 1.6 }; // SCALE = drawn size
+  const isG = (k) => /^G/.test(F.strings[k - 1] || "");
+  function patternNotes(p) {
+    const dir = p.to >= p.from ? 1 : -1;
+    const run = (a, n) => Array.from({ length: n }, (_, j) => a + dir * j);
+    if (!p.group) return [run(p.from, Math.abs(p.to - p.from) + 1)];
+    const groups = [];
+    for (let a = p.from; dir * (a + dir * (p.group - 1)) <= dir * p.to; a += dir) groups.push(run(a, p.group));
+    return groups;
+  }
+  // One tab picture: the 17 strings + notes [{ x, k, letter?, big? }].
+  function tabFrame(notes, width, cls, label) {
+    const { GAP, TOP, LABEL, SCALE } = TAB;
+    const y = (k) => TOP + (k - 1) * GAP;
+    const H = TOP * 2 + 16 * GAP;
+    return svgEl("svg", { class: `facts-tab ${cls}`, viewBox: `0 0 ${width} ${H}`, width: width * SCALE, height: H * SCALE,
+      role: "img", "aria-label": label },
+      Array.from({ length: 17 }, (_, i) => svgEl("line", {
+        class: `facts-tab-string${isG(i + 1) ? " is-g" : ""}`, x1: LABEL, x2: width, y1: y(i + 1), y2: y(i + 1) })),
+      svgEl("text", { class: "facts-tab-label", x: LABEL - 3, y: y(1) + 2.5 }, "1"),
+      svgEl("text", { class: "facts-tab-label", x: LABEL - 3, y: y(17) + 2.5 }, "17"),
+      notes.map((n) => [
+        svgEl("circle", { class: `facts-tab-note${n.big ? "" : " is-small"}`, cx: n.x, cy: y(n.k), r: n.big ? 3 : 2.2 }),
+        n.letter ? svgEl("text", { class: "facts-tab-finger", x: n.x + 4, y: y(n.k) + 3 }, n.letter) : null,
+      ]));
+  }
+  function tabSvg(p) {
+    const groups = patternNotes(p);
+    const { STEP, GROUP_GAP, ZOOM_STEP, LABEL } = TAB;
+    const all = groups.flat();
+    const where = `strings ${all[0]} to ${all[all.length - 1]}`;
+    // the close-up: first group with its finger letters (the "how")
+    const zoom = p.fingers ? tabFrame(
+      groups[0].map((k, j) => ({ x: LABEL + 8 + j * ZOOM_STEP, k, letter: p.fingers[j], big: true })),
+      LABEL + 8 + groups[0].length * ZOOM_STEP, "is-zoom",
+      `First group: strings ${groups[0].join(", ")}, fingers ${p.fingers.split("").join(" ")}`) : null;
+    // the whole path (the "where")
+    const notes = [];
+    let x = LABEL + 6;
+    groups.forEach((g, gi) => {
+      g.forEach((k, j) => notes.push({ x: x + j * STEP, k, letter: p.finger && gi === 0 && j === 0 ? p.finger : null }));
+      x += g.length * STEP + (p.group ? GROUP_GAP : 0);
+    });
+    const path = tabFrame(notes, x + 8, "is-path", `Tab: ${where}${p.finger ? `, finger ${p.finger}` : ""}`);
+    return h("div", { class: "facts-tab-row" }, zoom, path);
+  }
+  // Steps in order; a step is done when its first video is watched. The bar
+  // on top counts those — one "watched" store for the whole page.
+  function drills(b) {
+    const firsts = b.items.map((d) => d.videos[0]);
+    return h("div", { class: "facts-drills" },
+      h("div", { class: "facts-drills-progress", "data-watch-of": firsts.join(" ") },
+        h("span", { class: "facts-drills-done", "data-watch-done": "" }),
+        h("span", { class: "facts-drills-bar", "aria-hidden": "true" }, h("span", {}))),
+      b.legend ? h("p", { class: "facts-drills-legend", text: b.legend }) : null,
+      h("ol", { class: "facts-drills-list" }, b.items.map((d, i) => h("li", { class: "facts-drill", "data-watch": d.videos[0] },
+        h("span", { class: "facts-drill-n", text: String(i + 1) }),
+        h("div", { class: "facts-drill-body" },
+          h("h4", { class: "facts-drill-title", text: d.title }),
+          d.pattern ? h("div", { class: "facts-drill-tab" }, tabSvg(d.pattern)) : null,
+          h("p", { class: "facts-drill-text", text: d.text }),
+          h("div", { class: "facts-drill-videos" },
+            d.videos.map((id) => materialLink(materialById[id], "facts-drill-watch", "Watch")),
+            (d.also || []).map((id) => materialLink(materialById[id], "facts-drill-also", "Another take (no tab)"))))))));
+  }
+
   const BLOCK_KINDS = {
     h3: (b) => h("h3", { class: "facts-h3", text: b.text }),
     p: (b) => [
@@ -281,6 +374,7 @@
         h("td", { class: "facts-table-note", text: r[b.head.length] || "" }))))),
     mats: (b) => matRow(b.items),
     videos: (b) => h("div", { class: "facts-scroll" }, h("ol", { class: "facts-videos" }, b.items.map((id) => videoCard(materialById[id])))),
+    drills,
   };
   for (const g of F.guides)
     for (const b of g.blocks) if (!BLOCK_KINDS[b.type]) problems.push(`guide "${g.id}": unknown block "${b.type}"`);
@@ -292,7 +386,7 @@
   const videoHomes = (() => {
     const homes = [
       ...F.guides.map((g) => ({ title: g.title, href: guideUrl(g.id),
-        ids: g.blocks.filter((b) => b.type === "videos" || b.type === "mats").flatMap((b) => b.items) })),
+        ids: guideRefs(g) })),
       ...F.songs.map((s) => ({ title: s.title, href: null, ids: s.materials })),
       ...F.earlierSongs.map((s) => ({ title: `${s.title} · earlier years`, href: null, ids: s.materials })),
     ];
@@ -473,7 +567,7 @@
 
   // The handbook on the main page: one strip of guide cards per group.
   const guideStats = (g) => {
-    const vids = g.blocks.filter((b) => b.type === "videos").flatMap((b) => b.items).map((id) => materialById[id]);
+    const vids = [...new Set(g.blocks.filter((b) => b.type !== "mats").flatMap(refsOf))].map((id) => materialById[id]);
     const pics = g.blocks.reduce((n, b) => n + (b.type === "image" ? 1 : b.type === "images" ? b.items.length : 0), 0);
     const online = vids.filter(isPlayable).length, coming = vids.length - online;
     return [online ? `${online} video${online > 1 ? "s" : ""}` : "", coming ? `${coming} coming` : "",

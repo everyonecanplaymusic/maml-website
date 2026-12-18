@@ -58,7 +58,7 @@ const join = (...parts) => squash(parts.flat(Infinity).filter(Boolean).join(" ·
 
 // Every string inside a data block, minus file names, ids and keys.
 const SKIP_KEYS = new Set(["type", "kind", "src", "file", "id", "key", "video",
-  "youtube", "playlist", "origin", "thumbnail", "width", "height", "href", "url"]);
+  "youtube", "playlist", "origin", "thumbnail", "width", "height", "href", "url", "videos", "also", "pattern"]);
 function strings(v, out = []) {
   if (typeof v === "string") out.push(stripTags(v));
   else if (Array.isArray(v)) v.forEach((x) => strings(x, out));
@@ -150,7 +150,9 @@ const SOURCES = {
     const matTitles = (ids) => (ids || []).map((id) => mats.get(id)?.title).filter(Boolean);
     const inGuide = new Set();
     const recs = F.guides.map((g) => {
-      const ids = g.blocks.filter((b) => b.type === "videos" || b.type === "mats").flatMap((b) => b.items);
+      // same block → material ids rule as BLOCK_REFS in facts/facts.js
+      const ids = g.blocks.flatMap((b) => b.type === "videos" || b.type === "mats" ? b.items
+        : b.type === "drills" ? b.items.flatMap((d) => [...d.videos, ...(d.also || [])]) : []);
       ids.forEach((id) => inGuide.add(id));
       const blocks = g.blocks.filter((b) => !["videos", "mats", "youtube"].includes(b.type));
       return { k: "facts", t: `FACTS handbook — ${g.title}`, u: `facts/guide.html?id=${g.id}`,

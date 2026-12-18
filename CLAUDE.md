@@ -437,8 +437,17 @@ registry in `topnav.js`.
 - `facts/facts.js` — registries `MATERIAL_KINDS` (video / youtube /
   app / tab / levels / page / guide) and `BLOCK_KINDS` (h3, p, edit,
   list, steps, checklist, image, images [+credit], strings, table,
-  youtube, mats, videos). Validates 30 Fridays, every referenced
+  youtube, mats, videos, drills). Validates 30 Fridays, every referenced
   material id, every guide group and block type.
+- **`drills` block** (guide `exercise-1`): numbered steps, each
+  `{ title, text, pattern, videos, also }`; a step is done when its
+  first video is watched, and a bar on top counts them. `pattern` is
+  data (`{from, to, finger}` or `{from, to, group: 4, fingers: "iiit"}`)
+  drawn by `tabSvg` like the teacher's tab slides / the Tab app: string 1
+  on top, G strings red, a close-up of the first group with finger
+  letters + the whole path. Which material ids a block uses is ONE
+  registry, `BLOCK_REFS` (validation, video library, guide cards);
+  `search/build-index.mjs` mirrors it.
 - **One video player.** Every video link (self-hosted or YouTube)
   opens the `<dialog id="player">` that is written in both HTML
   pages — no jumping to a far "All videos" shelf (removed). A
