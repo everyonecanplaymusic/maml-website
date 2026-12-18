@@ -28,7 +28,8 @@ Filenames still carry the old `addrem-` prefix for historical
 reasons (the type used to be called "addrem"). The runtime type
 is now just `"add"` — see the Module types section below.
 ├── courses-data.js    ← SSOT for the courses pages (see "Courses pages")
-├── stamp.sh           ← ?v= cache stamps for FACTS + courses pages
+├── stamp.sh           ← ?v= cache stamps for FACTS + courses pages (+ rebuilds the search index)
+├── search/            ← site-wide search: build-index.mjs → search-index.json (see "Site-wide search")
 ├── maml-logo.png      ← brand logo
 └── CLAUDE.md          ← this file
 ```
@@ -535,6 +536,34 @@ Three pages, one renderer (`courses.js`), one registry:
   platforms).
 - New course: add a registry entry at the top, point
   `COURSES_CURRENT` at it, write its md, add flyers, `sh stamp.sh`.
+
+## Site-wide search (`topnav.js` + `search/`)
+
+A **Search** button at the end of the header (also Ctrl/⌘+K or `/`)
+opens one dialog on every page that searches the WHOLE public site —
+a visitor asked for it because Ctrl+F only sees the page that is open.
+
+- `search/build-index.mjs` reads the site's data files and static pages
+  and writes `search/search-index.json` (AUTO-GENERATED — never edit).
+  Each part of the site is one entry in its `SOURCES` registry (pages,
+  tac, repertoire, basics, courses, facts, photos). To make a new part
+  searchable, add one source there — nothing else changes.
+- `sh stamp.sh` rebuilds the index; `sh stamp.sh --check` (the
+  pre-commit hook) fails if it is stale. So: edit data → `sh stamp.sh`
+  → commit, as before.
+- **Public content only.** Never index the gated course pages
+  (`courses-students` / `courses-teacher`), video ids or code hashes,
+  the photo tools, `archive/`, or anything about students.
+- The dialog lives in `topnav.js` (second IIFE), styles in `styles.css`
+  (`.topnav-search`, `.site-search*`). The index is fetched only when the
+  dialog first opens, with `cache: "no-cache"` (always fresh, 304 when
+  unchanged) — so it needs no `?v=` stamp.
+- Matching ignores case and Vietnamese marks (`ly con sao` = `Lý Con
+  Sáo`, `dan bau` = `đàn bầu`); every typed word must match the start
+  of a word; typed WITH marks, the exact spelling ranks first.
+- A result may link to a part a page draws with JS after load
+  (`facts/#song-…`, `#glossary`); `topnav.js` waits up to 5 s for that
+  element and scrolls to it.
 
 ## Local preview
 

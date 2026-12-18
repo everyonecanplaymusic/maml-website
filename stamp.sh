@@ -17,6 +17,14 @@
 # The stamps are AUTO-GENERATED — never edit a ?v= by hand.
 set -e
 cd "$(dirname "$0")"
+# The site-wide search index is rebuilt (or, with --check, verified)
+# here too, so the pre-commit hook also catches a stale index.
+if command -v node >/dev/null 2>&1; then
+  if [ "$1" = "--check" ]; then node search/build-index.mjs --check || exit 1
+  else node search/build-index.mjs; fi
+else
+  echo "warning: node not found — search/search-index.json not rebuilt"
+fi
 PAGES="facts/index.html facts/guide.html courses.html courses-students.html courses-teacher.html"
 stale=0
 for page in $PAGES; do
